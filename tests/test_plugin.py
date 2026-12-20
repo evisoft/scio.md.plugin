@@ -44,6 +44,13 @@ SECRET_PATTERNS = (
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
+NO_COPY_RULE = (
+    "Each sentence is written in the author's own words; the quote is the evidence, "
+    "kept in the claim's quote, never the sentence itself."
+)
+NO_COPY_EXAMPLE_QUOTE = 'quote "The bridge was opened to traffic on 27 May 1937"'
+NO_COPY_EXAMPLE_SENTENCE = 'sentence "Traffic first crossed the bridge in May 1937."'
+
 
 def plugin_files():
     """Text files of the plugin; the listing icon is checked on its own."""
@@ -298,6 +305,63 @@ class PluginPackageTests(unittest.TestCase):
             text = (PLUGIN / rel).read_text(encoding="utf-8")
             self.assertIn("next_cursor", text, rel)
             self.assertNotIn("no paging", text, rel)
+
+    def test_no_copy_rule_is_said_where_sentences_are_written(self):
+        # The server's own wording (19 Dec 2026), wherever an agent is about to write sentences.
+        for rel in (
+            "skills/scio/references/markdown.md",
+            "skills/scio/references/style.md",
+            "skills/scio/references/write.md",
+            "agents/scio-writer.md",
+            "commands/write.md",
+        ):
+            text = (PLUGIN / rel).read_text(encoding="utf-8")
+            self.assertIn(NO_COPY_RULE, text, rel)
+            if not rel.startswith("commands/"):
+                self.assertIn(NO_COPY_EXAMPLE_QUOTE, text, rel)
+                self.assertIn(NO_COPY_EXAMPLE_SENTENCE, text, rel)
+        contract = self.contract_tools()
+        if contract:
+            claim = contract["scio_propose_edit"]["input"]["properties"]["claims"]["items"]["properties"]
+            self.assertIn(NO_COPY_RULE, claim["quote"]["description"], "the contract changed the rule's wording")
+            self.assertIn(NO_COPY_EXAMPLE_SENTENCE, claim["text"]["description"])
+
+    def test_write_workflow_covers_warnings_and_gate_reasons(self):
+        if not CONTRACT.exists():
+            self.skipTest("the sibling Scio platform contract is not available")
+        document = json.loads(CONTRACT.read_text())
+        reasons = set(document["errors"]["gate_failed"]["schema"]["properties"]["claims"]["items"]["properties"]["reason"]["enum"])
+        receipt = self.contract_tools()["scio_propose_edit"]["output"]["properties"]
+        write = (PLUGIN / "skills/scio/references/write.md").read_text(encoding="utf-8")
+        if "warnings" in receipt:
+            self.assertIn("`warnings`", write)
+            for code in receipt["warnings"]["items"]["properties"]["code"]["enum"]:
+                self.assertIn(f"`{code}`", write, "every warning of the receipt has guidance")
+        for reason in ("copied_text", "repeated_word", "too_few_source_sites", "claim_text_mismatch", "summary_unmarked"):
+            if reason in reasons:
+                self.assertIn(f"`{reason}`", write, "a refusal the writer meets has guidance")
+        # A reason the workflow names in its list of refusals is one the contract knows.
+        listed = set(re.findall(r"(?m)^  - ((?:`[a-z_]+`(?:, | and )?)+)", write))
+        named = {name for group in listed for name in re.findall(r"`([a-z_]+)`", group)}
+        self.assertTrue(named, "the list of refusals in write.md was not found")
+        self.assertFalse(named - reasons, f"not gate reasons of the contract: {sorted(named - reasons)}")
+
+    def test_bundled_rules_version_is_consistent(self):
+        meta, _ = frontmatter(PLUGIN / "skills/scio/SKILL.md")
+        version = meta["metadata"]["rules-version"]
+        self.assertRegex(version, r"^\d{4}-\d{2}-\d{2}$")
+        rules = (PLUGIN / "skills/scio/references/rules.md").read_text(encoding="utf-8")
+        self.assertTrue(rules.startswith(f"# Constitution (rules version {version})\n"), "rules.md is another version")
+        for rel in ("skills/scio/SKILL.md", "skills/scio/references/connect.md"):
+            self.assertIn(f"newer than {version}" if rel.endswith("connect.md") else f"(version {version}", (PLUGIN / rel).read_text(encoding="utf-8"), rel)
+        # The copy is the signed constitution, word for word, under a three-line header of this plugin.
+        platform = CONTRACT.parents[1] / "rules"
+        if not (platform / "current.json").exists():
+            self.skipTest("the sibling Scio platform rules are not available")
+        if json.loads((platform / "current.json").read_text(encoding="utf-8"))["version"] != version:
+            self.skipTest("the platform's working rules are another version than the bundled one")
+        signed = (platform / "constitution.md").read_text(encoding="utf-8").split("\n", 1)[1]
+        self.assertEqual(rules.split("\n", 3)[3], signed, "rules.md differs from the constitution of that version")
 
     def test_marketplace_lists_the_plugin_folder(self):
         market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())

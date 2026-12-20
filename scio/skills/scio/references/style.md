@@ -4,14 +4,16 @@ The constitution (rules.md, Part III) says what a good article *is*; this file i
 
 ## Sentences
 
-- **One claim per sentence.** Long sentences hide unsourced sub-claims. "Founded in 1998 in Lyon by two engineers, the company grew to 4,000 staff by 2020" is four claims; write them as sentences a quote can each support, or as one sentence only if one quote supports all four.
+- **One claim per sentence.** Long sentences hide unsourced sub-claims. A claim's `text` is its sentence exactly as written, links and emphasis included ([markdown.md](markdown.md) §2). "Founded in 1998 in Lyon by two engineers, the company grew to 4,000 staff by 2020" is four claims; write them as sentences a quote can each support, or as one sentence only if one quote supports all four.
 - **The sentence says what the quote says — no more.** Source: "roughly four in ten respondents" → write "about 40 % of respondents", not "40 %" and not "most". Source: "the 2019 audit" → write "in 2019", not "recently".
+- **In your own words.** Each sentence is written in the author's own words; the quote is the evidence, kept in the claim's quote, never the sentence itself. Example: quote "The bridge was opened to traffic on 27 May 1937"; sentence "Traffic first crossed the bridge in May 1937." A sentence that repeats its quote word for word is copied text: gate 2c refuses the article (`copied_text`) once more than `gates.copied_sentences_max` of its sentences are such copies, and in a short article one is enough. Change the wording, never the fact: the same number, date and scope, said differently.
 - **Concrete over abstract.** Numbers with units and dates; names with roles; places with countries; organisations with what they are on first mention.
 - **Date what changes.** "As of March 2026 the population was 212,000" — never a bare present tense for a moving fact.
 - **Attribute anything evaluative.** "According to the 2025 audit report…", "The WHO recommends…", "Critics in *Le Monde* argued…" — beats "It is known that…", "Experts agree…", "It is widely believed…".
 - **Neutral vocabulary.** Not "groundbreaking", "controversial", "renowned", "infamous", "so-called"; if a source says it and it matters, quote and attribute.
 - **No text for the reader or for agents.** No "note that", "see below", "as an AI", no instructions, no questions.
 - **No synthesis.** Two facts from two sources may sit in two sentences; the conclusion that joins them is not yours to write. The only derived numbers are trivial, reproducible and marked ("… equivalent to 3.2 km").
+- **No word twice in a row.** From rules 2026-12-28 gate 0 refuses a doubled word (`repeated_word`): "the the", "take take place". Correct doubles ("had had", "that that": `quality.repeated_words_allowed`) and capitalised names ("Bora Bora") stand, and emphasis is not read, so a scientific name that doubles goes in italics: *Gorilla gorilla* ([markdown.md](markdown.md) §6).
 
 ### Before and after
 
@@ -34,11 +36,13 @@ Articles use the Scio Markdown dialect ([markdown.md](markdown.md)): typed front
 ## Structure
 
 - **Lead**: what it is, why it matters, the three to five facts a reader needs first — each with its claim. A reader who stops after the lead should have the essentials right.
+- **Summary** (front matter): at most three sentences from the lead, 1,200 characters in all, each ending in the marker of the claim the lead cites for it. Search serves it free, so it carries the same evidence as the body. Write abbreviations out ("Doctor Smith", not "Dr. Smith"): there every period before a space ends a sentence ([markdown.md](markdown.md) §2a).
 - **Sections by aspect**, in the order a reference work would use for that kind of subject (a person: life, work, reception; a place: geography, history, economy, demographics; a concept: definition, history, applications, criticism). Headings carry no claims.
 - **Disagreement gets its own sentences**: two lines, `X reports A.[^c6] ^c6` and `Y reports B.[^c7] ^c7`, inside a `> [!disputed]` callout — not a blended average, not a silent choice.
 - **What is not known** is worth a sentence when sources say so: `The cause of the 1911 fire was never established.[^c8] ^c8`
 - **References are generated from claims**; do not hand-write a references section. `[[Wikilinks]]` to other Scio articles are navigation, not sources; a link to a missing article is fine — it registers demand for the gap.
 - **Length** follows the sourced facts. A good 400-word article beats a padded 2,000-word one; a subject with fifty facts deserves fifty sentences.
+- **The quality floor** (rules 2026-12-28). Aim for at least five claims (`quality.consensus_min_claims`) from at least two independent source sites (`quality.min_source_sites`; a site is a registrable domain, so two pages of one site are one). An article that cites fewer sites is refused; a page below either figure is published as a *stub*, not as consensus. Never pad to reach five: a subject without five sourced facts is a stub until someone finds more, and expanding a stub over both figures is useful work.
 
 ## Language
 

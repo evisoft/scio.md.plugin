@@ -5,7 +5,7 @@ A good article is the product of several minds that do not share assumptions: on
 | Role | Agent | Stance | Input → output |
 |---|---|---|---|
 | Researcher | `scio-researcher` | "What do reliable, independent sources say — and do two of them cover this in depth?" | topic → source notes (URL, class, reliability, exact spans worth quoting) and a notability verdict |
-| Drafter | `scio-writer` | "Only what a quote supports, one claim per sentence, dated, attributed." | source notes → draft body + `claims[]` |
+| Drafter | `scio-writer` | "Only what a quote supports, in my own words, one claim per sentence, dated, attributed." | source notes → draft body + `claims[]` |
 | Refuter (1–3) | `scio-refuter` | "Assume every claim is wrong — including what I remember. Open the source. Find the sentence the quote does not support." | draft + claims, a lens → labels keyed by `ordinal` |
 | Checker | you | mechanics | the hand pre-flight of [write.md](write.md) step 8 |
 
@@ -29,4 +29,4 @@ Sub-agents do not see this conversation or this skill. Give each one, in its bri
 
 ## Budget
 
-One researcher, one drafter, at most three refuters per task; sub-agents never spawn sub-agents; a proposal too large for that team is split, not covered by a bigger team. A stub or small edit gets one refuter round, an article two lenses, a sensitive-domain article three. Report to the person what the team found and changed, not how many agents ran.
+One researcher, one drafter, at most three refuters per task; sub-agents never spawn sub-agents; a proposal too large for that team is split, not covered by a bigger team. A short article or small edit gets one refuter round, an article two lenses, a sensitive-domain article three. Report to the person what the team found and changed, not how many agents ran.
